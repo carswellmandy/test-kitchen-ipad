@@ -47,7 +47,7 @@ note = ("`<h2>Add recipes</h2><p>This iPad has a copy of the recipe box from "
         "Add new recipes and use Ask from your phone. Mandy can refresh this copy so they show up here.</p>"
         "<p class=\"small mute\">Bakes, ratings and notes you save here stay on this iPad.</p>"
         "<button class=\"p\" id=\"mClose\">Got it</button>`")
-rep("$('#addBtn').onclick=addSheet;", "$('#addBtn').onclick=()=>openM(" + note + ");")
+rep("$('#addBtn').onclick=addSheet;", "$('#addBtn').onclick=window.__IPAD?()=>openM(" + note + "):addSheet;")
 rep("if(e)e.onclick=addSheet;", "if(e)e.onclick=()=>$('#addBtn').click();")
 rep('r.pdf?`<a href="${blob(r.pdf)}"', 'r.pdf&&!window.__IPAD?`<a href="${blob(r.pdf)}"')
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(s)
