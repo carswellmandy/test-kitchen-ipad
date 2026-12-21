@@ -75,6 +75,7 @@ html.inner .top{position:sticky;top:0;z-index:30;padding:10px 0 11px!important;b
 .ctimers{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.ctimers .timer{margin:0}
 .tchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tchip{min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line,rgb(0 0 0/.12));background:var(--ts);color:var(--g);font-weight:800;font-size:13.5px}
 #tdock{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:300;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:6px;max-height:50vh;padding:2px}html.mopen #tdock{bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
+#tdock{touch-action:none;user-select:none;-webkit-user-select:none}#tdock.drag .tpill{transform:scale(1.04);box-shadow:0 14px 30px -8px rgb(0 0 0/.7)}#tdock.drag{cursor:grabbing}
 .tpill{display:flex;align-items:center;gap:8px;flex:none;padding:6px 14px 6px 6px;border-radius:999px;border:0;background:#1d0a10;color:#fff;box-shadow:0 8px 22px -8px rgb(0 0 0/.6);text-align:left;min-height:46px}
 .tpill i{width:32px;height:32px;border-radius:50%;flex:none;background:conic-gradient(#f6d38b var(--p),rgb(255 255 255/.18) 0);-webkit-mask:radial-gradient(circle,transparent 9px,#000 10px);mask:radial-gradient(circle,transparent 9px,#000 10px)}
 .tpill span{display:grid;line-height:1.15}.tpill b{font-size:12px;opacity:.85;font-weight:700}.tpill em{font-style:normal;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}.tpill small{font-size:11px;color:#f6d38b}
@@ -225,7 +226,7 @@ button.danger{color:#e07a6a;border-color:#e07a6a66}
 </form></div>
 <script>
 (()=>{
-window.__IPAD={snapAt:'202612210306'};
+window.__IPAD={snapAt:'202612210329'};
 const OVK='atk-ipad-db',PK='atk-ipad-pass';
 let base={},ov={};try{ov=JSON.parse(localStorage.getItem(OVK)||'{}')||{}}catch(e){ov={}}
 const L=new Set();let ready,readyOk;ready=new Promise(r=>readyOk=r);
@@ -263,7 +264,7 @@ addEventListener('hashchange',e=>{if(grab()){e.stopImmediatePropagation();ready.
 ready.then(()=>setTimeout(takeSent,300));
 /* unlock */
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function unlock(pass){const r=await fetch('data.bin?v=202612210306',{cache:'no-cache'});if(!r.ok)throw new Error('load');const j=await r.json();
+async function unlock(pass){const r=await fetch('data.bin?v=202612210329',{cache:'no-cache'});if(!r.ok)throw new Error('load');const j=await r.json();
   const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(j.salt),iterations:j.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
   let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.iv)},key,b64(j.ct))}catch(e){throw new Error('pass')}
@@ -1029,9 +1030,10 @@ function stepTimes(text){let t=' '+String(text||'').toLowerCase().replace(/½/g,
 const TVERB=/\b(bake|chill|refrigerate|rest|cool|simmer|boil|proof|rise|freeze|roast|broil|toast|fry|cook|steep|soak|set|whip|beat|mix|knead|blind[- ]bake|caramelize|reduce|microwave)\w*/;
 function tLabelFor(text,at){const t=String(text||'').toLowerCase();const before=t.slice(Math.max(0,at-90),at+20);const m=before.match(new RegExp(TVERB.source,'g'));const v=(m&&m[m.length-1])||(t.match(TVERB)||[])[0];if(!v)return 'Timer';const w=v.replace(/ing$|ed$/,'').replace(/^refrigerat$/,'refrigerate').replace(/^chil$/,'chill').replace(/^bak$/,'bake').replace(/^rest$/,'rest');return w.charAt(0).toUpperCase()+w.slice(1)}
 const TPRE=[['check','Check it'],['rotate','Rotate the pan'],['flip','Flip / turn'],['stir','Stir'],['swap','Swap the racks'],['foil','Tent with foil'],['baste','Baste'],['temp','Check the temp'],['topping','Add the topping'],['brush','Brush / glaze'],['custom','Custom…']];
+const TLONG=25*60;/* auto check-in reminders only on timers this long; shorter ranges just go off at the low end */
 function tSmart(text,tm){const t=String(text||'').toLowerCase(),R=[],dur=tm.hi;
-  if(tm.hi>tm.lo)R.push({k:'check',label:'Check it',mode:'at',m:tm.lo});
-  else if(dur>=15*60&&/\bbake|roast\b/.test(t))R.push({k:'check',label:'Check it',mode:'at',m:Math.round(dur*.8/60)*60});
+  if(dur<TLONG){}else if(tm.hi>tm.lo)R.push({k:'check',label:'Check it',mode:'at',m:tm.lo});
+  else if(/\bbake|roast\b/.test(t))R.push({k:'check',label:'Check it',mode:'at',m:Math.round(dur*.8/60)*60});
   if(/rotat/.test(t)&&!/rotate (?:the )?(?:racks|sheets)/.test(t))R.push({k:'rotate',label:'Rotate the pan',mode:'half',m:0});
   if(/\bflip|turn (?:over|once|halfway)/.test(t))R.push({k:'flip',label:'Flip / turn',mode:'half',m:0});
   const st=t.match(/stir(?:ring)?\s+(?:every\s+(\d+)\s*min|occasionally|frequently|often)/);if(st)R.push({k:'stir',label:'Stir',mode:'every',m:(+st[1]||(/frequent|often/.test(st[0])?2:5))*60});
@@ -1059,10 +1061,21 @@ function tTick(){if(!TM.length){clearInterval(tIv);tIv=null;tDraw();return}
   tDraw(true)}
 function tNext(T){const el=tEl(T);return tEvents(T).find(e=>e.at>el&&!T.fired[e.key])}
 function tDraw(soft){let d=$('#tdock');if(!TM.length){if(d)d.remove();try{if(!document.querySelector('.cook'))sleep()}catch(e){}return}
-  if(!d){d=document.createElement('div');d.id='tdock';d.setAttribute('aria-live','polite');document.body.appendChild(d)}
+  if(!d){d=document.createElement('div');d.id='tdock';d.setAttribute('aria-live','polite');document.body.appendChild(d);tDrag(d)}
   const html=TM.map(T=>{const left=tLeft(T),p=Math.min(1,tEl(T)/T.dur),nx=tNext(T);return `<button class="tpill${T.done?' done':''}${T.paused!=null?' pz':''}" data-tp="${T.id}"><i style="--p:${(p*360).toFixed(0)}deg"></i><span><b>${esc(T.label)}</b><em>${T.done?'Done!':T.paused!=null?'Paused · '+mmss(left):mmss(left)}</em>${nx&&!T.done&&T.paused==null?`<small>${esc(nx.label)} in ${mmss(nx.at-tEl(T))}</small>`:''}</span></button>`}).join('');
-  if(d.innerHTML!==html){d.innerHTML=html;d.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>tDetail(b.dataset.tp))}
+  if(d.innerHTML!==html){d.innerHTML=html;d.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{if(Date.now()-(d._drag||0)<400)return;tDetail(b.dataset.tp)});if(tPosGet())tPlace(d)}
   const ov=$('#tov');if(ov&&ov.dataset.tid){const T=TM.find(t=>t.id===ov.dataset.tid);if(!T){ov.remove()}else{const l=ov.querySelector('.tbig');if(l)l.textContent=T.done?'Done!':mmss(tLeft(T))}}}
+/* drag the timer pills anywhere; the spot is remembered on this device */
+function tPosGet(){try{return JSON.parse(localStorage.getItem('atk-tdock-pos')||'null')}catch(e){return null}}
+function tPlace(d,pos){if(!d)return;pos=pos||tPosGet();if(!pos){d.style.left=d.style.top='';d.style.bottom='';return}const W=innerWidth,H=innerHeight,w=d.offsetWidth||160,h=d.offsetHeight||50;
+  const x=Math.max(4,Math.min(W-w-4,pos.x*W)),y=Math.max(4,Math.min(H-h-4,pos.y*H));d.style.left=x+'px';d.style.top=y+'px';d.style.bottom='auto'}
+function tDrag(d){let sx=0,sy=0,ox=0,oy=0,on=false,moved=false;tPlace(d);
+  d.addEventListener('pointerdown',e=>{if(e.button>0)return;const r=d.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;on=true;moved=false});
+  addEventListener('pointermove',e=>{if(!on)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)<8)return;if(!moved){moved=true;try{d.setPointerCapture(e.pointerId)}catch(x){}d.classList.add('drag')}e.preventDefault();
+    const W=innerWidth,H=innerHeight,x=Math.max(4,Math.min(W-d.offsetWidth-4,ox+dx)),y=Math.max(4,Math.min(H-d.offsetHeight-4,oy+dy));d.style.left=x+'px';d.style.top=y+'px';d.style.bottom='auto'},{passive:false});
+  const end=()=>{if(!on)return;on=false;if(moved){d._drag=Date.now();d.classList.remove('drag');const r=d.getBoundingClientRect();try{localStorage.setItem('atk-tdock-pos',JSON.stringify({x:r.left/innerWidth,y:r.top/innerHeight}))}catch(x){}}};
+  addEventListener('pointerup',end);addEventListener('pointercancel',end)}
+addEventListener('resize',()=>tPlace($('#tdock')));
 const TQ=[];function tAlarm(T,kind,label){TQ.push({id:T.id,kind,label});tBeep(kind==='done'?'done':'rem');if(!$('#talm'))tShowAlarm()}
 function tShowAlarm(){const a=TQ.shift();if(!a)return;const T=TM.find(t=>t.id===a.id);if(!T){tShowAlarm();return}
   const el=document.createElement('div');el.id='talm';el.className=a.kind==='done'?'done':'rem';el.setAttribute('role','alertdialog');
@@ -1084,7 +1097,7 @@ function tSetup(o){o=o||{};let dur=o.dur||600;let rem=(o.rem||[]).map(r=>({...r}
   const fm=s=>Math.round(s/60);
   const draw=()=>{const ov=tOverlay(`<p class="small mute" style="margin:0">${esc(o.sub||'Kitchen timer')}</p>
     <input id="tLb" class="tlb" value="${esc(label)}" aria-label="Timer name" maxlength="40">
-    ${o.lo&&o.lo<o.hi?`<p class="small" style="margin:2px 0 0;color:var(--g)">The recipe says ${minLbl(o.lo)}–${minLbl(o.hi)}. Timer runs to ${minLbl(o.hi)} with a check at ${minLbl(o.lo)}.</p>`:''}
+    ${o.lo&&o.lo<o.hi?`<p class="small" style="margin:2px 0 0;color:var(--g)">The recipe says ${minLbl(o.lo)}–${minLbl(o.hi)}. ${o.hi<TLONG?`Timer goes off at ${minLbl(o.lo)}. Add a minute from there if they need it.`:`Timer runs to ${minLbl(o.hi)} with a check at ${minLbl(o.lo)}.`}</p>`:''}
     <div class="tdur"><button data-dd="-300">−5</button><button data-dd="-60">−1</button><div><input id="tDm" inputmode="numeric" value="${fm(dur)}" aria-label="Minutes"><span>min</span></div><button data-dd="60">+1</button><button data-dd="300">+5</button></div>
     <p class="lbl" style="margin:14px 0 6px">Reminders</p>
     <div class="trems">${rem.length?rem.map((r,i)=>`<div class="trem"><input data-rl="${i}" value="${esc(r.label)}" aria-label="Reminder"><select data-rm="${i}" aria-label="When"><option value="half"${r.mode==='half'?' selected':''}>Halfway</option><option value="at"${r.mode==='at'?' selected':''}>At</option><option value="every"${r.mode==='every'?' selected':''}>Every</option></select>${r.mode==='half'?`<span class="tm2">${mmss(dur/2)}</span>`:`<span class="tm2"><input data-rv="${i}" inputmode="numeric" value="${fm(r.m)||''}" aria-label="Minutes"> min</span>`}<button class="tx" data-rx="${i}" aria-label="Remove">✕</button></div>`).join(''):'<p class="small mute" style="margin:0 0 4px">None yet. Add a check-in, a rotate, a stir…</p>'}</div>
@@ -1103,7 +1116,7 @@ function tSetup(o){o=o||{};let dur=o.dur||600;let rem=(o.rem||[]).map(r=>({...r}
     q('[data-tc=go]').onclick=()=>{const v=parseFloat(q('#tDm').value);if(v>0)dur=Math.round(v*60);ov.remove();tStart({label:(label||'Timer').trim(),sub:o.sub,rid:o.rid,dur,rem:rem.filter(r=>r.label.trim()).map(r=>({label:r.label.trim(),mode:r.mode,m:r.m}))})}};
   tac();draw()}
 function tFromStep(r,k,i){const s=(r.steps||[])[k];if(!s)return;const ts=stepTimes(s.text),tm=ts[i||0];if(!tm){tSetup({sub:r.title,rid:r.id,label:'Timer'});return}
-  tSetup({sub:r.title,rid:r.id,label:tLabelFor(s.text,tm.at),dur:tm.hi,lo:tm.lo,hi:tm.hi,rem:tSmart(s.text,tm)})}
+  tSetup({sub:r.title,rid:r.id,label:tLabelFor(s.text,tm.at),dur:tm.hi<TLONG?tm.lo:tm.hi,lo:tm.lo,hi:tm.hi,rem:tSmart(s.text,tm)})}
 function tBtns(r,k,cls){const s=(r.steps||[])[k];if(!s)return '';return stepTimes(s.text).map((tm,i)=>`<button class="${cls}" data-tfs="${k}:${i}"><svg class="stw" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 13.5V9.6M9.5 2.8h5M18.4 6.6l1.4-1.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>${tm.lo<tm.hi?minLbl(tm.lo).replace(/ (min|sec|hr)$/,'')+'–'+minLbl(tm.hi):minLbl(tm.hi)}</button>`).join('')}
 function tWire(root,r){root.querySelectorAll('[data-tfs]').forEach(b=>b.onclick=e=>{e.stopPropagation();const [k,i]=b.dataset.tfs.split(':').map(Number);tFromStep(r,k,i)})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&TM.length)tTick()});
@@ -1942,7 +1955,7 @@ function syncTop(){const inR=location.hash.startsWith('#r-'),inCat=!location.has
 document.addEventListener('touchstart',e=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!e.target.closest('input,textarea,select,label,.qx'))a.blur()},{passive:true});document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.type==='search'&&t.id!=='q')t.blur()});
 let lastHash=location.hash;addEventListener('hashchange',()=>{if(location.hash.startsWith('#r-')&&!lastHash.startsWith('#r-'))S.from={tab:S.tab,cat:S.cat,tags:[...S.tags],rf:S.rf,q:S.q};lastHash=location.hash;if(location.hash)S.tab='lib';render()});
 function fromLabel(){const f=S.from;if(!f)return 'Home';if(f.tab&&f.tab!=='lib')return {stats:'Stats',conv:'Convert',list:'List'}[f.tab]||'Back';if(f.q&&String(f.q).trim())return 'Results';if(f.rf&&(!f.cat||f.cat==='All'||f.cat==='Everything'))return RF[f.rf];if(f.tags&&f.tags.length)return f.tags.length===1?'#'+f.tags[0]:'Results';if(!f.cat||f.cat==='All')return 'Home';return {Everything:'All recipes',Photos:'The Proof',Cooking:'Cooking',Shelf:'Shelf'}[f.cat]||f.cat}
-$('#tLib').onclick=()=>{S.tab='lib';if(location.hash)location.hash='';else render()};$('#tList').onclick=()=>{S.tab='list';render()};$('#tConv').onclick=()=>{S.tab='conv';if(location.hash)location.hash='';render()};$('#tStats').onclick=()=>{S.tab='stats';if(location.hash)location.hash='';render()};$('#addBtn').onclick=window.__IPAD?()=>openM(`<h2>Add recipes</h2><p>This iPad has a copy of the recipe box from ${new Date(1797822382309).toLocaleDateString(undefined,{month:'long',day:'numeric'})}. Add new recipes and use Ask from your phone. Mandy can refresh this copy so they show up here.</p><p class="small mute">Bakes, ratings and notes you save here stay on this iPad.</p><button class="p" id="mClose">Got it</button>`):addSheet;$('#setBtn').onclick=setSheet;
+$('#tLib').onclick=()=>{S.tab='lib';if(location.hash)location.hash='';else render()};$('#tList').onclick=()=>{S.tab='list';render()};$('#tConv').onclick=()=>{S.tab='conv';if(location.hash)location.hash='';render()};$('#tStats').onclick=()=>{S.tab='stats';if(location.hash)location.hash='';render()};$('#addBtn').onclick=window.__IPAD?()=>openM(`<h2>Add recipes</h2><p>This iPad has a copy of the recipe box from ${new Date(1797823744059).toLocaleDateString(undefined,{month:'long',day:'numeric'})}. Add new recipes and use Ask from your phone. Mandy can refresh this copy so they show up here.</p><p class="small mute">Bakes, ratings and notes you save here stay on this iPad.</p><button class="p" id="mClose">Got it</button>`):addSheet;$('#setBtn').onclick=setSheet;
 render();
 (async()=>{const tm=setTimeout(()=>{if(!S.loaded)status('Still connecting to your recipe box…')},10000);
   claude.use('sample').then(async a=>{ask=a;{const qa=document.getElementById('qAsk');if(qa)qa.hidden=!a}if(a){try{askImg=!!(await a.limits())?.images}catch(e){}}}).catch(()=>{});
