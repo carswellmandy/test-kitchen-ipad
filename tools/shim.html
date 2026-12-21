@@ -30,7 +30,9 @@ const paths=c=>{const s=new Set();for(const k of Object.keys(base))if(k.startsWi
 const snapCol=c=>({docs:paths(c).map(snapDoc),size:paths(c).length,empty:!paths(c).length,metadata:{fromCache:false}});
 const fire=()=>L.forEach(f=>{try{f()}catch(e){console.warn(e)}});
 function save(){try{localStorage.setItem(OVK,JSON.stringify(ov))}catch(e){throw new Error('This iPad is out of room for changes.')}}
-function write(p,d,t){const old=ov[p];ov[p]={d:clone(d),t:t||Date.now()};try{save()}catch(e){if(old)ov[p]=old;else delete ov[p];throw e}setTimeout(fire,0)}
+const RO_MSG='The kitchen iPad is read-only. Log bakes, ratings and notes in the app on your phone.';
+function allowed(p,d){if(/^settings\/(timers|seen)$/.test(p))return true;if(!/^recipes\//.test(p)||d==null)return false;const c=cur(p)||{};const ks=new Set([...Object.keys(c),...Object.keys(d)]);for(const k of ks){if(['paused','next','touched','updated'].includes(k))continue;if(JSON.stringify(c[k])!==JSON.stringify(d[k]))return false}return true}
+function write(p,d,t,force){if(!force&&!allowed(p,d)){roNote();throw new Error(RO_MSG)}const old=ov[p];ov[p]={d:clone(d),t:t||Date.now()};try{save()}catch(e){if(old)ov[p]=old;else delete ov[p];throw e}setTimeout(fire,0)}
 const docRef=p=>({id:p.split('/').pop(),path:p,
   get:async()=>{await ready;return snapDoc(p)},
   set:async(d,o)=>{await ready;if(o&&o.merge)d={...(cur(p)||{}),...d};write(p,d)},
@@ -49,12 +51,18 @@ let pend=null;const grab=()=>{const h=location.hash;if(h.startsWith('#add=')){pe
 async function takeSent(){if(!pend)return;const p=pend;pend=null;try{let t=p.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';
   const st=new Blob([b64(t)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));const o=JSON.parse(await new Response(st).text());
   const list=o&&o.list?o.list:[o];let lastId=null;for(const x of list){if(!x||!x.id||!x.r||!/^[\w-]{3,40}$/.test(x.id))continue;const old=cur('recipes/'+x.id)||{};
-  write('recipes/'+x.id,{...x.r,photo:x.r.photo||old.photo,photos:x.r.photos||old.photos,paused:x.r.paused!==undefined?x.r.paused:old.paused},Math.max(+x.r.touched||0,+x.r.updated||0,+(x.r.paused&&x.r.paused.at)||0));lastId=x.id}
-  if(o.timers&&Array.isArray(o.timers.list)&&+o.timers.at>(+((cur('settings/timers')||{}).at)||0))write('settings/timers',{list:o.timers.list,at:+o.timers.at});
+  write('recipes/'+x.id,{...x.r,photo:x.r.photo||old.photo,photos:x.r.photos||old.photos,paused:x.r.paused!==undefined?x.r.paused:old.paused},Math.max(+x.r.touched||0,+x.r.updated||0,+(x.r.paused&&x.r.paused.at)||0),true);lastId=x.id}
+  if(o.timers&&Array.isArray(o.timers.list)&&+o.timers.at>(+((cur('settings/timers')||{}).at)||0))write('settings/timers',{list:o.timers.list,at:+o.timers.at},0,true);
   if(!lastId)throw new Error('bad');if(list.length>1)alertBar(list.length+' recipes saved to this iPad.');setTimeout(()=>{location.hash=list.length>1?'':'r-'+lastId},400)}catch(e){console.warn('sent recipe',e);alertBar('That recipe link didn’t open. Try sending it again.')}}
 function alertBar(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99998;background:#3a0c16;color:#fff;padding:12px 18px;border-radius:14px;font:600 16px Nunito,system-ui,sans-serif';document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}
 addEventListener('hashchange',e=>{if(grab()){e.stopImmediatePropagation();ready.then(takeSent)}},true);
 ready.then(()=>setTimeout(takeSent,300));
+function roNote(){alertBar(RO_MSG)}
+window.__IPAD.roNote=roNote;
+function banner(){if(document.getElementById('ipro'))return;const phone=Math.min(screen.width,screen.height)<600;const d=document.createElement('div');d.id='ipro';
+  d.style.cssText='position:relative;z-index:5;text-align:center;font:700 14px Nunito,system-ui,sans-serif;padding:8px 14px;'+(phone?'background:#f6d38b;color:#3a0c16':'background:#3a0c16;color:#f6ece2');
+  d.textContent=phone?'This is the kitchen iPad copy, and it is read-only. On a phone, use the Test Kitchen app instead.':'Kitchen iPad · Read only. Log bakes, ratings and notes on your phone.';document.body.insertBefore(d,document.body.firstChild)}
+ready.then(banner);
 /* unlock */
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function unlock(pass){const r=await fetch('data.bin?v=__SNAPAT__',{cache:'no-cache'});if(!r.ok)throw new Error('load');const j=await r.json();

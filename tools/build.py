@@ -50,6 +50,8 @@ note = ("`<h2>Add recipes</h2><p>This iPad has a copy of the recipe box from "
 rep("$('#addBtn').onclick=addSheet;", "$('#addBtn').onclick=window.__IPAD?()=>openM(" + note + "):addSheet;")
 rep("if(e)e.onclick=addSheet;", "if(e)e.onclick=()=>$('#addBtn').click();")
 rep('r.pdf?`<a href="${blob(r.pdf)}"', 'r.pdf&&!window.__IPAD?`<a href="${blob(r.pdf)}"')
+rep('function bakeSheet(id,bid,opt){', 'function bakeSheet(id,bid,opt){if(window.__IPAD){window.__IPAD.roNote();return}')
+rep('function markSheet(id){', 'function markSheet(id){if(window.__IPAD){window.__IPAD.roNote();return}')
 # Ask needs Claude, which this copy doesn't have: show a note instead of an error (Mandy, Dec 21 2026)
 askNote = ("function ipadAskNote(){openM(`<h2>Ask lives on your phone</h2>"
            "<p>Ask needs Claude, so it works in the app on your phone, not on the Kitchen iPad.</p>"
