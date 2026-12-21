@@ -45,7 +45,7 @@ rep('<meta name="viewport" content="width=device-width,initial-scale=1">',
 note = ("`<h2>Add recipes</h2><p>This iPad has a copy of the recipe box from "
         "${new Date(" + str(int(datetime.datetime.now(datetime.timezone.utc).timestamp()*1000)) + ").toLocaleDateString(undefined,{month:'long',day:'numeric'})}. "
         "Add new recipes and use Ask from your phone. Mandy can refresh this copy so they show up here.</p>"
-        "<p class=\"small mute\">Bakes, ratings and notes you save here stay on this iPad.</p>"
+        "<p class=\"small mute\">Bakes, ratings and notes go in on your phone too.</p>"
         "<button class=\"p\" id=\"mClose\">Got it</button>`")
 rep("$('#addBtn').onclick=addSheet;", "$('#addBtn').onclick=window.__IPAD?()=>openM(" + note + "):addSheet;")
 rep("if(e)e.onclick=addSheet;", "if(e)e.onclick=()=>$('#addBtn').click();")
@@ -59,5 +59,19 @@ askNote = ("function ipadAskNote(){openM(`<h2>Ask lives on your phone</h2>"
            "<button class=\"p\" id=\"mClose\">Got it</button>`)}")
 rep('function askSheet(){', askNote + 'function askSheet(){if(window.__IPAD)return ipadAskNote();')
 rep('async function runAsk(){', 'async function runAsk(){if(window.__IPAD)return ipadAskNote();')
+# Tour ("What's in the kitchen") on the kitchen iPad: no Ask, no logging, no list, no settings changes here (Dec 21 2026)
+# soft: if the tour wording changes in the app, skip that line instead of failing the nightly
+def soft(old,new):
+    global s
+    if s.count(old)==1: s=s.replace(old,new)
+    else: print('tour patch skipped:', old[:50])
+soft('<h2>Search it, or just ask.</h2>', '<h2>Search anything.</h2>')
+soft("<p>Add a recipe's ingredients in one tap, check them off at the store, or text the list to someone.</p>${go('list','Open the list',()=>{if(location.hash)location.hash='';S.tab='list';render();scrollTo(0,0)})}",
+    "<p>Build it on your phone: add a recipe's ingredients in one tap, check them off at the store, or text the list to someone.</p>")
+soft("<p>Log each bake with notes, photos and what you'd tweak. Every few months",
+    "<p>Log each bake on your phone with notes, photos and what you'd tweak. It shows up here after the nightly refresh. Every few months")
+soft(" at the top of home has more settings. Pick your colors, choose how recipe pages open, and download the whole recipe book as a PDF.",
+    " at the top of home has more settings. Change colors and the rest on your phone, and this iPad follows after its nightly refresh.")
+soft("${go('set','Open settings',()=>{goHome();setSheet()}).replace('class=\"tgo\"','class=\"tgo tgo2\"')}", "")
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(s)
 print('docs', len(db), 'payload', len(payload), 'snap', snap_at)
