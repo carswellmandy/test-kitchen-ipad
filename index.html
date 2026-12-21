@@ -225,7 +225,7 @@ button.danger{color:#e07a6a;border-color:#e07a6a66}
 </form></div>
 <script>
 (()=>{
-window.__IPAD={snapAt:'202612210228'};
+window.__IPAD={snapAt:'202612210234'};
 const OVK='atk-ipad-db',PK='atk-ipad-pass';
 let base={},ov={};try{ov=JSON.parse(localStorage.getItem(OVK)||'{}')||{}}catch(e){ov={}}
 const L=new Set();let ready,readyOk;ready=new Promise(r=>readyOk=r);
@@ -236,7 +236,7 @@ const paths=c=>{const s=new Set();for(const k of Object.keys(base))if(k.startsWi
 const snapCol=c=>({docs:paths(c).map(snapDoc),size:paths(c).length,empty:!paths(c).length,metadata:{fromCache:false}});
 const fire=()=>L.forEach(f=>{try{f()}catch(e){console.warn(e)}});
 function save(){try{localStorage.setItem(OVK,JSON.stringify(ov))}catch(e){throw new Error('This iPad is out of room for changes.')}}
-function write(p,d){const old=ov[p];ov[p]={d:clone(d),t:Date.now()};try{save()}catch(e){if(old)ov[p]=old;else delete ov[p];throw e}setTimeout(fire,0)}
+function write(p,d,t){const old=ov[p];ov[p]={d:clone(d),t:t||Date.now()};try{save()}catch(e){if(old)ov[p]=old;else delete ov[p];throw e}setTimeout(fire,0)}
 const docRef=p=>({id:p.split('/').pop(),path:p,
   get:async()=>{await ready;return snapDoc(p)},
   set:async(d,o)=>{await ready;if(o&&o.merge)d={...(cur(p)||{}),...d};write(p,d)},
@@ -250,9 +250,19 @@ const colRef=c=>({id:c,path:c,doc:id=>docRef(c+'/'+(id||('x'+Date.now().toString
 const db={doc:p=>docRef(p),collection:c=>colRef(c)};
 const downloads={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=filename||'download';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}};
 window.claude={use:async n=>{if(n==='db'){await ready;return db}if(n==='downloads')return downloads;return null}};
+/* recipe sent from the phone: #add=<base64url deflate-raw JSON> */
+let pend=null;const grab=()=>{const h=location.hash;if(h.startsWith('#add=')){pend=h.slice(5);history.replaceState(null,'',location.pathname+location.search);return true}return false};grab();
+async function takeSent(){if(!pend)return;const p=pend;pend=null;try{let t=p.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';
+  const st=new Blob([b64(t)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));const o=JSON.parse(await new Response(st).text());
+  if(!o||!o.id||!o.r||!/^[\w-]{3,40}$/.test(o.id))throw new Error('bad');const old=cur('recipes/'+o.id)||{};
+  write('recipes/'+o.id,{...o.r,photo:o.r.photo||old.photo,photos:o.r.photos||old.photos,paused:old.paused},Number(o.r.touched||o.r.updated)||0);
+  setTimeout(()=>{location.hash='r-'+o.id},400)}catch(e){console.warn('sent recipe',e);alertBar('That recipe link didn’t open. Try sending it again.')}}
+function alertBar(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99998;background:#3a0c16;color:#fff;padding:12px 18px;border-radius:14px;font:600 16px Nunito,system-ui,sans-serif';document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}
+addEventListener('hashchange',e=>{if(grab()){e.stopImmediatePropagation();ready.then(takeSent)}},true);
+ready.then(()=>setTimeout(takeSent,300));
 /* unlock */
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function unlock(pass){const r=await fetch('data.bin?v=202612210228',{cache:'no-cache'});if(!r.ok)throw new Error('load');const j=await r.json();
+async function unlock(pass){const r=await fetch('data.bin?v=202612210234',{cache:'no-cache'});if(!r.ok)throw new Error('load');const j=await r.json();
   const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(j.salt),iterations:j.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
   let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.iv)},key,b64(j.ct))}catch(e){throw new Error('pass')}
@@ -880,15 +890,24 @@ async function shareText(text,title){try{if(navigator.share){await navigator.sha
   try{await navigator.clipboard.writeText(text);return 'copied'}catch(e){return 'fail'}}
 function recipeText(r){const L=[r.title];if(r.site||r.url||r.book)L.push((srcLine(r)?'From '+srcLine(r):'')+(https(r.url)?' '+r.url:''));L.push('','Ingredients:');(r.ingredients||[]).forEach(i=>{if(i.group)L.push('',i.group+':');else{const t=pdfIngLine(i);if(t)L.push('• '+t)}});
   if((r.steps||[]).length){L.push('','Steps:');r.steps.forEach((x,k)=>L.push(`${k+1}. ${cit(x.text)}`))}if(r.notes)L.push('','Notes: '+r.notes);L.push('',"In Alex's Test Kitchen: "+APPURL);return L.join('\n')}
+const IPADURL='https://carswellmandy.github.io/test-kitchen-ipad/';
+async function ipadLink(r){const o={...r};['id','photo','photos','pdf','paused'].forEach(k=>delete o[k]);
+  const st=new Blob([JSON.stringify({v:1,id:r.id,r:o})]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  const b=new Uint8Array(await new Response(st).arrayBuffer());let x='';for(let i=0;i<b.length;i+=8192)x+=String.fromCharCode.apply(null,b.subarray(i,i+8192));
+  return IPADURL+'#add='+btoa(x).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function shareSheet(id){const r=S.recipes[id];
   openM(`<h2>Share</h2><p class="mute small" style="margin-top:-4px">${esc(r.title)}</p><div class="opts" style="grid-template-columns:minmax(0,1fr)">
   <button class="opt big" id="shPdf"><b>Send the PDF</b><span>Opens your share sheet in the Claude app. Pick Messages to text it.</span></button>
   <button class="opt" id="shTxt"><b>Send as text</b><span>The whole recipe, ready to paste into a text.</span></button>
+  ${window.__IPAD||typeof CompressionStream==='undefined'?'':`<button class="opt" id="shIpad"><b>Send to the old iPad</b><span>AirDrop it to the kitchen iPad and it opens there, ready to bake.</span></button>`}
   <button class="opt" id="shLink"><b>Send the app link</b><span>“Try this: ${esc(r.title)}” plus the link to the recipe box. Mandy can search it there.</span></button></div>
   <p class="small mute" id="shMsg" hidden></p><div class="acts"><button class="p" id="mClose">Done</button></div>`);
   const msg=t=>{const m=$('#shMsg');m.textContent=t;m.hidden=false};
   $('#shPdf').onclick=e=>savePdf('one',id,e.currentTarget.querySelector('b'));
   $('#shTxt').onclick=async()=>{const t=recipeText(r),k=await shareText(t,r.title);if(k==='copied'||k==='fail')smsFallback($('#shMsg'),t,k)};
+  {const b=$('#shIpad');if(b)b.onclick=async()=>{let u;try{u=await ipadLink(r)}catch(e){msg('Could not make the iPad link.');return}
+    try{if(navigator.share){await navigator.share({title:r.title,url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(u);msg('Link copied. Paste it into Safari on the iPad, or text it to yourself.')}catch(e){msg('Sharing is not available here.')}}}
   $('#shLink').onclick=async()=>{const t=`Try this: ${r.title}\nIt's in Alex's Test Kitchen: ${APPURL}`,k=await shareText(t,r.title);if(k==='copied'||k==='fail')smsFallback($('#shMsg'),t,k)}}
 function crustOpts(){return Object.values(S.recipes).filter(x=>/\b(crust|pastry|pie dough)\b/i.test(x.title||'')).sort((a,b)=>String(a.title).localeCompare(b.title))}
 function crustIncluded(r){let inC=false;for(const i of r.ingredients||[]){const g=i.group||(/^for the /i.test(i.text||'')?i.text:'');if(g){inC=/\b(crust|pastry|shell|tart dough|pie dough|base)\b/i.test(g);continue}if(inC&&/flour|graham|cookie|crumb|wafer|oreo|cracker/i.test(i.item||i.text||''))return true}return false}
@@ -1918,7 +1937,7 @@ function syncTop(){const inR=location.hash.startsWith('#r-'),inCat=!location.has
 document.addEventListener('touchstart',e=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!e.target.closest('input,textarea,select,label,.qx'))a.blur()},{passive:true});document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.type==='search'&&t.id!=='q')t.blur()});
 let lastHash=location.hash;addEventListener('hashchange',()=>{if(location.hash.startsWith('#r-')&&!lastHash.startsWith('#r-'))S.from={tab:S.tab,cat:S.cat,tags:[...S.tags],rf:S.rf,q:S.q};lastHash=location.hash;if(location.hash)S.tab='lib';render()});
 function fromLabel(){const f=S.from;if(!f)return 'Home';if(f.tab&&f.tab!=='lib')return {stats:'Stats',conv:'Convert',list:'List'}[f.tab]||'Back';if(f.q&&String(f.q).trim())return 'Results';if(f.rf&&(!f.cat||f.cat==='All'||f.cat==='Everything'))return RF[f.rf];if(f.tags&&f.tags.length)return f.tags.length===1?'#'+f.tags[0]:'Results';if(!f.cat||f.cat==='All')return 'Home';return {Everything:'All recipes',Photos:'The Proof',Cooking:'Cooking',Shelf:'Shelf'}[f.cat]||f.cat}
-$('#tLib').onclick=()=>{S.tab='lib';if(location.hash)location.hash='';else render()};$('#tList').onclick=()=>{S.tab='list';render()};$('#tConv').onclick=()=>{S.tab='conv';if(location.hash)location.hash='';render()};$('#tStats').onclick=()=>{S.tab='stats';if(location.hash)location.hash='';render()};$('#addBtn').onclick=()=>openM(`<h2>Add recipes</h2><p>This iPad has a copy of the recipe box from ${new Date(1797820126173).toLocaleDateString(undefined,{month:'long',day:'numeric'})}. Add new recipes and use Ask from your phone. Mandy can refresh this copy so they show up here.</p><p class="small mute">Bakes, ratings and notes you save here stay on this iPad.</p><button class="p" id="mClose">Got it</button>`);$('#setBtn').onclick=setSheet;
+$('#tLib').onclick=()=>{S.tab='lib';if(location.hash)location.hash='';else render()};$('#tList').onclick=()=>{S.tab='list';render()};$('#tConv').onclick=()=>{S.tab='conv';if(location.hash)location.hash='';render()};$('#tStats').onclick=()=>{S.tab='stats';if(location.hash)location.hash='';render()};$('#addBtn').onclick=()=>openM(`<h2>Add recipes</h2><p>This iPad has a copy of the recipe box from ${new Date(1797820473072).toLocaleDateString(undefined,{month:'long',day:'numeric'})}. Add new recipes and use Ask from your phone. Mandy can refresh this copy so they show up here.</p><p class="small mute">Bakes, ratings and notes you save here stay on this iPad.</p><button class="p" id="mClose">Got it</button>`);$('#setBtn').onclick=setSheet;
 render();
 (async()=>{const tm=setTimeout(()=>{if(!S.loaded)status('Still connecting to your recipe box…')},10000);
   claude.use('sample').then(async a=>{ask=a;{const qa=document.getElementById('qAsk');if(qa)qa.hidden=!a}if(a){try{askImg=!!(await a.limits())?.images}catch(e){}}}).catch(()=>{});
