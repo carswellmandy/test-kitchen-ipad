@@ -54,7 +54,7 @@ rep('function bakeSheet(id,bid,opt){', 'function bakeSheet(id,bid,opt){if(window
 rep('function markSheet(id){', 'function markSheet(id){if(window.__IPAD){window.__IPAD.roNote();return}')
 # Ask needs Claude, which this copy doesn't have: show a note instead of an error (Mandy, Dec 21 2026)
 askNote = ("function ipadAskNote(){openM(`<h2>Ask lives on your phone</h2>"
-           "<p>Ask needs Claude, so it works in the app on your phone, not on the Kitchen iPad.</p>"
+           "<p>Ask needs Claude, so it works in the app on your phone or new iPad, not on the kitchen iPad.</p>"
            "<p class=\"small mute\">Found something you like? Open it on your phone and tap Share, then Send to the kitchen iPad.</p>"
            "<button class=\"p\" id=\"mClose\">Got it</button>`)}")
 rep('function askSheet(){', askNote + 'function askSheet(){if(window.__IPAD)return ipadAskNote();')
@@ -65,7 +65,6 @@ def soft(old,new):
     global s
     if s.count(old)==1: s=s.replace(old,new)
     else: print('tour patch skipped:', old[:50])
-soft('<h2>Search it, or just ask.</h2>', '<h2>Search anything.</h2>')
 soft("<p>Add a recipe's ingredients in one tap, check them off at the store, or text the list to someone.</p>${go('list','Open the list',()=>{if(location.hash)location.hash='';S.tab='list';render();scrollTo(0,0)})}",
     "<p>Build it on your phone: add a recipe's ingredients in one tap, check them off at the store, or text the list to someone.</p>")
 soft("<p>Log each bake with notes, photos and what you'd tweak. Every few months",
@@ -73,14 +72,15 @@ soft("<p>Log each bake with notes, photos and what you'd tweak. Every few months
 soft(" at the top of home has more settings. Pick your colors, choose how recipe pages open, and download the whole recipe book as a PDF.",
     " at the top of home has more settings. Change colors and the rest on your phone, and this iPad follows after its nightly refresh.")
 soft("${go('set','Open settings',()=>{goHome();setSheet()}).replace('class=\"tgo\"','class=\"tgo tgo2\"')}", "")
-soft('</div>${ask?`<div class="tabar"', '</div><p><b>Ask only works on your phone.</b></p>${ask?`<div class="tabar"')
+# Ask mock stays on the iPad tour, with a note instead of the Try Ask button (Mandy, Dec 21)
+soft('${ask?`<div class="tabar" aria-hidden="true"><span>something chocolate for a party</span><b>${ASKI}Ask</b></div><p>Can\'t decide? Type the mood and tap <b>Ask</b>. Claude picks from your own recipes.</p>${go(\'ask\',`${ASKI}Try Ask`,()=>{goHome();askSheet()})}`:\'\'}', '<div class="tabar" aria-hidden="true"><span>something chocolate for a party</span><b>${ASKI}Ask</b></div><p>Can\'t decide? Type the mood and tap <b>Ask</b>. Claude picks from your own recipes.</p><p class="tasknote"><b>Ask works on your phone or new iPad, not on this one.</b></p>')
 IPAD_SLIDE = (
   "sl.push(`<small>THE KITCHEN IPAD</small><h2>What's different here.</h2>"
   "<div class=\"tdiff\"><div><b>Right here</b><span>Every recipe</span><span>Let's bake + timers</span><span>Pause and pick up</span><span>Grams + conversions</span><span>Up next</span><span>The apple chart</span></div>"
-  "<div><b>On your phone</b><span>Ask</span><span>Adding recipes</span><span>Logging bakes</span><span>Ratings + notes</span><span>Shopping list</span><span>Colors + settings</span></div></div>"
-  "<p><b>Send a recipe over:</b> on your phone, tap Share, then <b>Send to the kitchen iPad</b>, and AirDrop it here. "
-  "Already baking? Tap <b>iPad ↗</b> in Let's bake and it picks up here at the same step, timers and all. Everything else catches up overnight.</p>`);\n  ")
+  "<div><b>Phone or new iPad</b><span>Ask</span><span>Adding recipes</span><span>Logging bakes</span><span>Ratings + notes</span><span>Shopping list</span><span>Colors + settings</span></div></div>"
+  "<p><b>Get a recipe here:</b> on your phone or new iPad, tap <b>Send to iPad</b> right after you add one, or <b>iPad ↗</b> in Let's bake to pick up at the same step, timers and all. "
+  "Then pick this iPad in AirDrop. Everything else catches up overnight.</p>`);\n  ")
 soft("/* 11 · finale */", "/* iPad: what's different */\n  " + IPAD_SLIDE + "/* 11 · finale */")
-soft('</head><body>', '<style>.tdiff{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:420px;margin:8px auto}.tdiff>div{background:color-mix(in srgb,currentColor 9%,transparent);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;text-align:left;font-size:.86rem}.tdiff b{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;opacity:.8;margin-bottom:2px}</style></head><body>')
+soft('</head><body>', '<style>.tasknote{margin-top:6px;padding:8px 14px;border-radius:12px;background:color-mix(in srgb,currentColor 12%,transparent)}.tdiff{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:420px;margin:8px auto}.tdiff>div{background:color-mix(in srgb,currentColor 9%,transparent);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;text-align:left;font-size:.86rem}.tdiff b{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;opacity:.8;margin-bottom:2px}</style></head><body>')
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(s)
 print('docs', len(db), 'payload', len(payload), 'snap', snap_at)
