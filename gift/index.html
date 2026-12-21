@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#4a0a15">
+<title>Something's cooking…</title>
+<link rel="apple-touch-icon" href="../art/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../art/apple-touch-icon.png">
+<style>
+@font-face{font-family:Bevan;src:url(../fonts/Bevan.ttf) format("truetype");font-display:swap}
+@font-face{font-family:Bitter;src:url(../fonts/Bitter-Regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:Bitter;font-weight:700;src:url(../fonts/Bitter-Bold.ttf) format("truetype");font-display:swap}
+@font-face{font-family:Bitter;font-style:italic;src:url(../fonts/Bitter-Italic.ttf) format("truetype");font-display:swap}
+:root{--gold:#f2c46d;--cream:#fbf6ee;--deep:#4a0a15;--wine:#7d182a;--berry:#a3283d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--deep);color:var(--cream);font-family:Bitter,Georgia,serif;overflow:hidden}
+body{background:#600e20 url(bg.jpg) center/cover}
+.frame{position:fixed;inset:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px);border:1.5px solid #d6a03e;border-radius:6px;pointer-events:none;box-shadow:inset 0 0 0 5px #600e20,inset 0 0 0 6px #96643c}
+.snowX{position:fixed;inset:0;pointer-events:none;background-image:
+ radial-gradient(2px 2px at 12% 18%,#fff9 50%,transparent 51%),radial-gradient(2px 2px at 78% 9%,#fff8 50%,transparent 51%),
+ radial-gradient(1.5px 1.5px at 33% 42%,#fff7 50%,transparent 51%),radial-gradient(2.5px 2.5px at 88% 37%,#fff6 50%,transparent 51%),
+ radial-gradient(2px 2px at 8% 66%,#fff7 50%,transparent 51%),radial-gradient(1.5px 1.5px at 57% 73%,#fff8 50%,transparent 51%),
+ radial-gradient(2px 2px at 92% 84%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 24% 91%,#fff7 50%,transparent 51%),
+ radial-gradient(2px 2px at 65% 25%,#fff5 50%,transparent 51%),radial-gradient(1.5px 1.5px at 45% 58%,#fff5 50%,transparent 51%);
+ background-size:100% 100%;animation:drift 14s linear infinite}
+@keyframes drift{from{background-position:0 -40px}to{background-position:0 40px}}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+ padding:calc(env(safe-area-inset-top) + 28px) 28px calc(env(safe-area-inset-bottom) + 28px);transition:opacity .6s ease}
+.scr[hidden]{display:none}
+.fade{opacity:0}
+.eye{font:700 12px Bitter,Georgia,serif;letter-spacing:4px;color:var(--gold);margin-bottom:10px}
+h1{font:400 clamp(36px,11vw,50px)/1.05 Bevan,Georgia,serif;margin:0 0 18px;color:#fff}
+h1 em{font-style:normal;color:var(--gold);display:block}
+p{margin:0;font-size:17px;line-height:1.45;opacity:.92}
+.pie{width:min(68vw,290px);height:auto;margin-bottom:18px}
+form{display:grid;gap:12px;width:min(320px,100%);margin-top:26px}
+input{font:700 24px Bitter,Georgia,serif;text-align:center;letter-spacing:3px;text-transform:uppercase;
+ width:100%;padding:14px 12px;border-radius:10px;border:2px solid #d6a03e88;background:#fbf6ee;color:#600e20;outline:none}
+input:focus{border-color:var(--gold)}
+input::placeholder{color:#a6701899;font-style:italic;font-weight:400;letter-spacing:1px;text-transform:none}
+button,.btn{font:700 19px Bitter,Georgia,serif;border:0;border-radius:999px;padding:15px 22px;cursor:pointer;
+ background:var(--gold);color:#600e20;text-decoration:none;display:inline-block;box-shadow:0 6px 18px #0004}
+button:disabled{opacity:.6}
+.ghost{background:transparent;color:var(--cream);box-shadow:none;border:2px solid #fff5;font-size:17px;padding:11px 20px}
+.msg{min-height:24px;font-size:16px;color:var(--gold);font-style:italic}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.bar{width:min(260px,70vw);height:6px;border-radius:6px;background:#0003;overflow:hidden;margin-top:18px}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.play{width:112px;height:112px;border-radius:50%;padding:0;display:grid;place-items:center;margin:30px 0 18px;animation:pulse 2s ease-in-out infinite}
+.play{margin:8px 0 18px}.play svg{width:46px;height:46px;margin-left:8px}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.sound{font-size:15px;opacity:.8;font-style:italic}
+#vwrap{position:fixed;inset:0;background:linear-gradient(180deg,#560c19,#a1273c)}
+#vwrap[hidden]{display:none}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent}
+#paused{position:absolute;inset:0;display:grid;place-items:center;background:#0004}
+#paused[hidden]{display:none}
+#prog{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--gold);opacity:.7}
+.sig{width:min(44vw,180px);margin:8px 0 0;opacity:.95}
+.sig.sm{width:min(36vw,140px);margin-top:4px}
+.acts{display:grid;gap:12px;margin-top:22px;width:min(300px,100%)}
+.small{font-size:14px;opacity:.6;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="frame"></div>
+
+<!-- 1. Code entry -->
+<section class="scr" id="lock">
+  <div class="eye">MERRY CHRISTMAS, ALEX</div>
+  <h1>Something's<em>cooking…</em></h1>
+  <img class="pie" src="pie-gold.png" alt="">
+  <p>Enter the code from your card.</p>
+  <form id="f" autocomplete="off">
+    <input id="code" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Your code" aria-label="Code">
+    <button id="go" type="submit">Unwrap</button>
+    <div class="msg" id="msg" role="status"></div>
+  </form>
+  <img class="sig sm" src="sig.png" alt="Love, Mandy">
+</section>
+
+<!-- 2. Unwrapping / ready -->
+<section class="scr" id="ready" hidden>
+  <img class="pie" src="pie-gold.png" alt="">
+  <h1 id="rTitle">Unwrapping…</h1>
+  <div class="bar" id="bar"><i id="barI"></i></div>
+  <button class="play" id="play" hidden aria-label="Play">
+    <svg viewBox="0 0 24 24" fill="#600e20"><path d="M6 4l15 8-15 8z"/></svg>
+  </button>
+  <p class="sound" id="sound" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px;color:var(--gold)"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>Sound up for this one.</p>
+  <img class="sig sm" src="sig.png" alt="Love, Mandy" style="margin-top:22px">
+</section>
+
+<!-- 3. Video -->
+<div id="vwrap" hidden>
+  <video id="v" playsinline webkit-playsinline preload="auto"></video>
+  <div id="paused" hidden><button class="play" aria-label="Resume"><svg viewBox="0 0 24 24" fill="#600e20"><path d="M6 4l15 8-15 8z"/></svg></button></div>
+  <div id="prog"></div>
+</div>
+
+<!-- 4. The ending -->
+<section class="scr" id="end" hidden>
+  <h1 id="eTitle"></h1>
+  <p id="eText"></p>
+  <img class="pie" src="pie-gold.png" alt="" style="width:min(56vw,240px);margin:22px 0 4px">
+  <img class="sig" src="sig.png" alt="Love, Mandy">
+  <div class="acts" id="eActs"></div>
+</section>
+
+<script>
+(()=>{
+// ---- settings ----
+// ENDING: 'ipad' = tell him to go find the kitchen iPad; 'both' = that plus a link to the app on his phone;
+// 'app' = straight into the app on his phone. ?end=ipad|both|app overrides it (for previews).
+const ENDING = new URLSearchParams(location.search).get('end') || 'ipad';
+const APP_URL = 'https://claude.ai/artifact/TevGvBqtu7kN85dkLRCrj7';
+const ITER = 300000, KEY = 'atk-gift-code';
+
+const $ = id => document.getElementById(id);
+const show = (el, on) => { el.hidden = !on; };
+const norm = s => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+// Start downloading the (encrypted) video right away, while he types.
+let got = 0, total = 12669087;
+const dl = (async () => {
+  const r = await fetch('video.bin', {cache: 'no-cache'});
+  if (!r.ok) throw new Error('fetch ' + r.status);
+  total = +r.headers.get('content-length') || total;
+  if (!r.body || !r.body.getReader) { const b = new Uint8Array(await r.arrayBuffer()); got = b.length; return b; }
+  const rd = r.body.getReader(), parts = [];
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; tick(); }
+  const out = new Uint8Array(got); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+})();
+dl.catch(() => {});
+function tick() { $('barI').style.width = Math.min(100, got / total * 100).toFixed(1) + '%'; }
+
+async function unlock(code) {
+  const buf = await dl;
+  const salt = buf.subarray(0, 16), iv = buf.subarray(16, 28), ct = buf.subarray(28);
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256'}, base,
+    {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+  let pt;
+  try { pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv}, key, ct); }
+  catch (e) { throw new Error('wrong'); }
+  return URL.createObjectURL(new Blob([pt], {type: 'video/mp4'}));
+}
+
+const v = $('v');
+async function start(code, fromSaved) {
+  $('go').disabled = true; $('msg').textContent = '';
+  if (got < total) { show($('lock'), false); show($('ready'), true); }
+  try {
+    const url = await unlock(code);
+    try { localStorage.setItem(KEY, code); } catch (e) {}
+    v.src = url; v.load();
+    show($('lock'), false); show($('ready'), true);
+    $('rTitle').innerHTML = 'Ready when<em>you are.</em>';
+    show($('bar'), false); show($('play'), true); show($('sound'), true);
+  } catch (e) {
+    show($('ready'), false); show($('lock'), true); $('go').disabled = false;
+    if (fromSaved) { try { localStorage.removeItem(KEY); } catch (_) {} return; }
+    const f = $('f'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+    $('msg').textContent = e.message === 'wrong' ? 'Not quite. Check your card and try again.'
+      : 'Couldn\'t load it. Check the Wi-Fi and try again.';
+    $('code').select();
+  }
+}
+
+$('f').addEventListener('submit', e => {
+  e.preventDefault();
+  const c = norm($('code').value);
+  if (!c) { $('code').focus(); return; }
+  $('code').blur();
+  start(c, false);
+});
+
+function playVideo() {
+  show($('ready'), false); show($('end'), false); show($('vwrap'), true);
+  v.currentTime = 0;
+  const p = v.play(); if (p && p.catch) p.catch(() => show($('paused'), true));
+}
+$('play').addEventListener('click', playVideo);
+v.addEventListener('click', () => { if (!v.paused) { v.pause(); show($('paused'), true); } });
+$('paused').addEventListener('click', () => { show($('paused'), false); v.play(); });
+v.addEventListener('timeupdate', () => { $('prog').style.width = (v.currentTime / (v.duration || 105) * 100) + '%'; });
+v.addEventListener('ended', () => {
+  const end = $('end'); end.classList.add('fade'); show(end, true);
+  requestAnimationFrame(() => requestAnimationFrame(() => end.classList.remove('fade')));
+  setTimeout(() => show($('vwrap'), false), 650);
+});
+
+// ---- the ending ----
+const acts = $('eActs');
+const btn = (label, cls, fn, href) => {
+  const b = document.createElement(href ? 'a' : 'button');
+  b.textContent = label; if (cls) b.className = cls;
+  if (href) { b.href = href; b.className = 'btn' + (cls ? ' ' + cls : ''); }
+  if (fn) b.addEventListener('click', fn);
+  acts.appendChild(b); return b;
+};
+if (ENDING === 'app') {
+  $('eTitle').innerHTML = 'Your kitchen<em>is open.</em>';
+  $('eText').textContent = 'Every recipe, every gram. Come on in.';
+  btn('Open Alex\'s Test Kitchen', '', null, APP_URL);
+  btn('Watch again', 'ghost', playVideo);
+} else {
+  $('eTitle').innerHTML = 'Now go find<em>the iPad.</em>';
+  $('eText').textContent = 'It’s waiting for you in the kitchen.';
+  if (ENDING === 'both') btn('Or peek on your phone', 'ghost', null, APP_URL);
+  btn('Watch again', 'ghost', playVideo);
+}
+
+// Came back to this page? Skip the code.
+let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+if (saved) start(saved, true);
+})();
+</script>
+</body>
+</html>
