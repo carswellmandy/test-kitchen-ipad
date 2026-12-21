@@ -159,7 +159,7 @@ async function start(code, fromSaved) {
     try { localStorage.setItem(KEY, code); } catch (e) {}
     v.src = url; v.load();
     show($('lock'), false); show($('ready'), true);
-    $('rTitle').innerHTML = 'Ready when<em>you are.</em>';
+    $('rTitle').innerHTML = 'The oven is<em>preheated.</em>';
     show($('bar'), false); show($('play'), true); show($('sound'), true);
   } catch (e) {
     show($('ready'), false); show($('lock'), true); $('go').disabled = false;
