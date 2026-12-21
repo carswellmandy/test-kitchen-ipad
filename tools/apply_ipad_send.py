@@ -17,7 +17,7 @@ async function sendIpad(rs,msg){let u;try{u=await ipadLink(rs)}catch(e){msg('Cou
 function shareSheet(id){''')
 # share sheet option
 rep('''  <button class="opt" id="shLink"><b>Send the app link</b>''',
-'''  ${canIpad()?`<button class="opt" id="shIpad"><b>Send to the old iPad</b><span>AirDrop it to the kitchen iPad and it opens there, ready to bake.</span></button>`:''}
+'''  ${canIpad()?`<button class="opt" id="shIpad"><b>Send to the kitchen iPad</b><span>AirDrop it to the kitchen iPad and it opens there, ready to bake.</span></button>`:''}
   <button class="opt" id="shLink"><b>Send the app link</b>''')
 rep('''  $('#shLink').onclick=async()=>{''','''  {const b=$('#shIpad');if(b)b.onclick=()=>sendIpad([S.recipes[id]||r],msg)}
   $('#shLink').onclick=async()=>{''')
