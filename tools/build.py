@@ -41,7 +41,7 @@ def rep(old, new, count=1):
 # shim goes right after <body>, before any app script
 rep('</head><body>', '</head><body>' + sh)
 rep('<meta name="viewport" content="width=device-width,initial-scale=1">',
-    '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Test Kitchen"><link rel="apple-touch-icon" href="art/icon.jpg">')
+    '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-title" content="Alex TK"><link rel="apple-touch-icon" sizes="180x180" href="art/apple-touch-icon.png"><link rel="icon" type="image/png" href="art/apple-touch-icon.png">')
 note = ("`<h2>Add recipes</h2><p>This iPad has a copy of the recipe box from "
         "${new Date(" + str(int(datetime.datetime.now(datetime.timezone.utc).timestamp()*1000)) + ").toLocaleDateString(undefined,{month:'long',day:'numeric'})}. "
         "Add new recipes and use Ask from your phone. Mandy can refresh this copy so they show up here.</p>"

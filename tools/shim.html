@@ -49,7 +49,8 @@ let pend=null;const grab=()=>{const h=location.hash;if(h.startsWith('#add=')){pe
 async function takeSent(){if(!pend)return;const p=pend;pend=null;try{let t=p.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';
   const st=new Blob([b64(t)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));const o=JSON.parse(await new Response(st).text());
   const list=o&&o.list?o.list:[o];let lastId=null;for(const x of list){if(!x||!x.id||!x.r||!/^[\w-]{3,40}$/.test(x.id))continue;const old=cur('recipes/'+x.id)||{};
-  write('recipes/'+x.id,{...x.r,photo:x.r.photo||old.photo,photos:x.r.photos||old.photos,paused:old.paused},Number(x.r.touched||x.r.updated)||0);lastId=x.id}
+  write('recipes/'+x.id,{...x.r,photo:x.r.photo||old.photo,photos:x.r.photos||old.photos,paused:x.r.paused!==undefined?x.r.paused:old.paused},Math.max(+x.r.touched||0,+x.r.updated||0,+(x.r.paused&&x.r.paused.at)||0));lastId=x.id}
+  if(o.timers&&Array.isArray(o.timers.list)&&+o.timers.at>(+((cur('settings/timers')||{}).at)||0))write('settings/timers',{list:o.timers.list,at:+o.timers.at});
   if(!lastId)throw new Error('bad');if(list.length>1)alertBar(list.length+' recipes saved to this iPad.');setTimeout(()=>{location.hash=list.length>1?'':'r-'+lastId},400)}catch(e){console.warn('sent recipe',e);alertBar('That recipe link didn’t open. Try sending it again.')}}
 function alertBar(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99998;background:#3a0c16;color:#fff;padding:12px 18px;border-radius:14px;font:600 16px Nunito,system-ui,sans-serif';document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}
 addEventListener('hashchange',e=>{if(grab()){e.stopImmediatePropagation();ready.then(takeSent)}},true);
