@@ -73,5 +73,14 @@ soft("<p>Log each bake with notes, photos and what you'd tweak. Every few months
 soft(" at the top of home has more settings. Pick your colors, choose how recipe pages open, and download the whole recipe book as a PDF.",
     " at the top of home has more settings. Change colors and the rest on your phone, and this iPad follows after its nightly refresh.")
 soft("${go('set','Open settings',()=>{goHome();setSheet()}).replace('class=\"tgo\"','class=\"tgo tgo2\"')}", "")
+soft('</div>${ask?`<div class="tabar"', '</div><p><b>Ask only works on your phone.</b></p>${ask?`<div class="tabar"')
+IPAD_SLIDE = (
+  "sl.push(`<small>THE KITCHEN IPAD</small><h2>What's different here.</h2>"
+  "<div class=\"tdiff\"><div><b>Right here</b><span>Every recipe</span><span>Let's bake + timers</span><span>Pause and pick up</span><span>Grams + conversions</span><span>Up next</span><span>The apple chart</span></div>"
+  "<div><b>On your phone</b><span>Ask</span><span>Adding recipes</span><span>Logging bakes</span><span>Ratings + notes</span><span>Shopping list</span><span>Colors + settings</span></div></div>"
+  "<p><b>Send a recipe over:</b> on your phone, tap Share, then <b>Send to the kitchen iPad</b>, and AirDrop it here. "
+  "Already baking? Tap <b>iPad ↗</b> in Let's bake and it picks up here at the same step, timers and all. Everything else catches up overnight.</p>`);\n  ")
+soft("/* 11 · finale */", "/* iPad: what's different */\n  " + IPAD_SLIDE + "/* 11 · finale */")
+soft('</head><body>', '<style>.tdiff{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:420px;margin:8px auto}.tdiff>div{background:color-mix(in srgb,currentColor 9%,transparent);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;text-align:left;font-size:.86rem}.tdiff b{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;opacity:.8;margin-bottom:2px}</style></head><body>')
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(s)
 print('docs', len(db), 'payload', len(payload), 'snap', snap_at)
