@@ -50,5 +50,12 @@ note = ("`<h2>Add recipes</h2><p>This iPad has a copy of the recipe box from "
 rep("$('#addBtn').onclick=addSheet;", "$('#addBtn').onclick=window.__IPAD?()=>openM(" + note + "):addSheet;")
 rep("if(e)e.onclick=addSheet;", "if(e)e.onclick=()=>$('#addBtn').click();")
 rep('r.pdf?`<a href="${blob(r.pdf)}"', 'r.pdf&&!window.__IPAD?`<a href="${blob(r.pdf)}"')
+# Ask needs Claude, which this copy doesn't have: show a note instead of an error (Mandy, Dec 21 2026)
+askNote = ("function ipadAskNote(){openM(`<h2>Ask lives on your phone</h2>"
+           "<p>Ask needs Claude, so it works in the app on your phone, not on the Kitchen iPad.</p>"
+           "<p class=\"small mute\">Found something you like? Open it on your phone and tap Share, then Send to the kitchen iPad.</p>"
+           "<button class=\"p\" id=\"mClose\">Got it</button>`)}")
+rep('function askSheet(){', askNote + 'function askSheet(){if(window.__IPAD)return ipadAskNote();')
+rep('async function runAsk(){', 'async function runAsk(){if(window.__IPAD)return ipadAskNote();')
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(s)
 print('docs', len(db), 'payload', len(payload), 'snap', snap_at)
