@@ -63,6 +63,10 @@ function banner(){if(document.getElementById('ipro'))return;const phone=Math.min
   d.style.cssText='position:relative;z-index:5;text-align:center;font:700 14px Nunito,system-ui,sans-serif;padding:8px 14px;'+(phone?'background:#f6d38b;color:#3a0c16':'background:#3a0c16;color:#f6ece2');
   d.textContent=phone?'This is the kitchen iPad copy, and it is read-only. On a phone, use the Test Kitchen app instead.':'Kitchen iPad · Read only. Log bakes, ratings and notes on your phone.';document.body.insertBefore(d,document.body.firstChild)}
 ready.then(banner);
+/* A bake logged on this device before it went read-only may since have been copied into the real recipe box. Once the snapshot has a bake of the same recipe on the same date, drop the local one so it doesn't show twice (Mandy, Dec 24 2026). Other local bakes stay. Dropped ones are kept under atk-ipad-dropped. */
+function dropDupes(){const seen=new Set();for(const k in base){const d=base[k].d;if(k.startsWith('bakes/')&&d&&d.recipe&&d.date)seen.add(d.recipe+'|'+d.date)}
+  const gone={};for(const k of Object.keys(ov)){const d=ov[k]&&ov[k].d;if(k.startsWith('bakes/')&&!base[k]&&d&&d.recipe&&d.date&&seen.has(d.recipe+'|'+d.date)){gone[k]=ov[k];delete ov[k]}}
+  if(!Object.keys(gone).length)return;try{localStorage.setItem('atk-ipad-dropped',JSON.stringify({...JSON.parse(localStorage.getItem('atk-ipad-dropped')||'{}'),...gone}))}catch(e){}try{save()}catch(e){console.warn(e)}}
 /* unlock */
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function unlock(pass){const r=await fetch('data.bin?v=__SNAPAT__',{cache:'no-cache'});if(!r.ok)throw new Error('load');const j=await r.json();
@@ -71,7 +75,7 @@ async function unlock(pass){const r=await fetch('data.bin?v=__SNAPAT__',{cache:'
   let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.iv)},key,b64(j.ct))}catch(e){throw new Error('pass')}
   return JSON.parse(new TextDecoder().decode(pt))}
 function go(){const g=document.getElementById('ipg'),f=document.getElementById('ipgF'),inp=document.getElementById('ipgP'),er=document.getElementById('ipgE');
-  const tryP=async(p,auto)=>{er.textContent=auto?'':'Opening…';try{const snap=await unlock(p);base=snap.db;try{localStorage.setItem(PK,p)}catch(e){}g.hidden=true;readyOk()}catch(e){g.hidden=false;er.textContent=auto?'':(e.message==='pass'?'That passcode didn’t work. Try again.':'Couldn’t load the recipes. Check the Wi-Fi and try again.');if(e.message!=='pass'&&auto)er.textContent='Couldn’t load the recipes. Check the Wi-Fi and reload.'}};
+  const tryP=async(p,auto)=>{er.textContent=auto?'':'Opening…';try{const snap=await unlock(p);base=snap.db;dropDupes();try{localStorage.setItem(PK,p)}catch(e){}g.hidden=true;readyOk()}catch(e){g.hidden=false;er.textContent=auto?'':(e.message==='pass'?'That passcode didn’t work. Try again.':'Couldn’t load the recipes. Check the Wi-Fi and try again.');if(e.message!=='pass'&&auto)er.textContent='Couldn’t load the recipes. Check the Wi-Fi and reload.'}};
   f.onsubmit=e=>{e.preventDefault();const p=inp.value.trim();if(p)tryP(p,false)};
   let saved=null;try{saved=localStorage.getItem(PK)}catch(e){}
   if(saved)tryP(saved,true);else{g.hidden=false;setTimeout(()=>inp.focus(),50)}}
