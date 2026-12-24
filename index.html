@@ -226,7 +226,7 @@ button.danger{color:#e07a6a;border-color:#e07a6a66}
 </form></div>
 <script>
 (()=>{
-window.__IPAD={snapAt:'202612231014'};
+window.__IPAD={snapAt:'202612241014'};
 const OVK='atk-ipad-db',PK='atk-ipad-pass';
 let base={},ov={};try{ov=JSON.parse(localStorage.getItem(OVK)||'{}')||{}}catch(e){ov={}}
 const L=new Set();let ready,readyOk;ready=new Promise(r=>readyOk=r);
@@ -276,7 +276,7 @@ function dropDupes(){const seen=new Set();for(const k in base){const d=base[k].d
   if(!Object.keys(gone).length)return;try{localStorage.setItem('atk-ipad-dropped',JSON.stringify({...JSON.parse(localStorage.getItem('atk-ipad-dropped')||'{}'),...gone}))}catch(e){}try{save()}catch(e){console.warn(e)}}
 /* unlock */
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function unlock(pass){const r=await fetch('data.bin?v=202612231014',{cache:'no-cache'});if(!r.ok)throw new Error('load');const j=await r.json();
+async function unlock(pass){const r=await fetch('data.bin?v=202612241014',{cache:'no-cache'});if(!r.ok)throw new Error('load');const j=await r.json();
   const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(j.salt),iterations:j.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
   let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.iv)},key,b64(j.ct))}catch(e){throw new Error('pass')}
@@ -1981,7 +1981,7 @@ function syncTop(){const inR=location.hash.startsWith('#r-'),inCat=!location.has
 document.addEventListener('touchstart',e=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!e.target.closest('input,textarea,select,label,.qx'))a.blur()},{passive:true});document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.type==='search'&&t.id!=='q')t.blur()});
 let lastHash=location.hash;addEventListener('hashchange',()=>{if(location.hash.startsWith('#r-')&&!lastHash.startsWith('#r-'))S.from={tab:S.tab,cat:S.cat,tags:[...S.tags],rf:S.rf,q:S.q};lastHash=location.hash;if(location.hash)S.tab='lib';render()});
 function fromLabel(){const f=S.from;if(!f)return 'Home';if(f.tab&&f.tab!=='lib')return {stats:'Stats',conv:'Convert',list:'List'}[f.tab]||'Back';if(f.q&&String(f.q).trim())return 'Results';if(f.rf&&(!f.cat||f.cat==='All'||f.cat==='Everything'))return RF[f.rf];if(f.tags&&f.tags.length)return f.tags.length===1?'#'+f.tags[0]:'Results';if(!f.cat||f.cat==='All')return 'Home';return {Everything:'All recipes',Photos:'The Proof',Cooking:'Cooking',Shelf:'Shelf'}[f.cat]||f.cat}
-$('#tLib').onclick=()=>{S.tab='lib';if(location.hash)location.hash='';else render()};$('#tList').onclick=()=>{S.tab='list';render()};$('#tConv').onclick=()=>{S.tab='conv';if(location.hash)location.hash='';render()};$('#tStats').onclick=()=>{S.tab='stats';if(location.hash)location.hash='';render()};$('#addBtn').onclick=window.__IPAD?()=>openM(`<h2>Add recipes</h2><p>This iPad has a copy of the recipe box from ${new Date(1798020840322).toLocaleDateString(undefined,{month:'long',day:'numeric'})}. Add new recipes and use Ask from your phone. Mandy can refresh this copy so they show up here.</p><p class="small mute">Bakes, ratings and notes go in on your phone too.</p><button class="p" id="mClose">Got it</button>`):addSheet;$('#setBtn').onclick=setSheet;
+$('#tLib').onclick=()=>{S.tab='lib';if(location.hash)location.hash='';else render()};$('#tList').onclick=()=>{S.tab='list';render()};$('#tConv').onclick=()=>{S.tab='conv';if(location.hash)location.hash='';render()};$('#tStats').onclick=()=>{S.tab='stats';if(location.hash)location.hash='';render()};$('#addBtn').onclick=window.__IPAD?()=>openM(`<h2>Add recipes</h2><p>This iPad has a copy of the recipe box from ${new Date(1798107248490).toLocaleDateString(undefined,{month:'long',day:'numeric'})}. Add new recipes and use Ask from your phone. Mandy can refresh this copy so they show up here.</p><p class="small mute">Bakes, ratings and notes go in on your phone too.</p><button class="p" id="mClose">Got it</button>`):addSheet;$('#setBtn').onclick=setSheet;
 render();
 (async()=>{const tm=setTimeout(()=>{if(!S.loaded)status('Still connecting to your recipe box…')},10000);
   claude.use('sample').then(async a=>{ask=a;{const qa=document.getElementById('qAsk');if(qa)qa.hidden=!a}if(a){try{askImg=!!(await a.limits())?.images}catch(e){}}}).catch(()=>{});
