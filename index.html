@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-title" content="Alex TK"><link rel="apple-touch-icon" sizes="180x180" href="art/apple-touch-icon.png"><link rel="icon" type="image/png" href="art/apple-touch-icon.png">
-<title>Alex's Test Kitchen</title>
+<title>Alex&#39;s Test Kitchen</title>
 <meta name="claude:search" content="Alex's Test Kitchen, a playful personal recipe box for a home baker: save recipes from PDFs, pasted text or photos, search them instantly, and read them large on a kitchen iPad. Each recipe keeps its source link, video and original PDF, scales by batch or in grams, has a step-by-step bake mode with timers, a test-kitchen log of each bake with celebrations, and a shopping list. Bouncy rounded design with a glowing cherry-red header.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -226,7 +226,7 @@ button.danger{color:#e07a6a;border-color:#e07a6a66}
 </form></div>
 <script>
 (()=>{
-window.__IPAD={snapAt:'202701010015'};
+window.__IPAD={snapAt:'202701010023'};
 const OVK='atk-ipad-db',PK='atk-ipad-pass';
 let base={},ov={};try{ov=JSON.parse(localStorage.getItem(OVK)||'{}')||{}}catch(e){ov={}}
 const L=new Set();let ready,readyOk;ready=new Promise(r=>readyOk=r);
@@ -276,7 +276,7 @@ function dropDupes(){const seen=new Set();for(const k in base){const d=base[k].d
   if(!Object.keys(gone).length)return;try{localStorage.setItem('atk-ipad-dropped',JSON.stringify({...JSON.parse(localStorage.getItem('atk-ipad-dropped')||'{}'),...gone}))}catch(e){}try{save()}catch(e){console.warn(e)}}
 /* unlock */
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function unlock(pass){const r=await fetch('data.bin?v=202701010015',{cache:'no-cache'});if(!r.ok)throw new Error('load');const j=await r.json();
+async function unlock(pass){const r=await fetch('data.bin?v=202701010023',{cache:'no-cache'});if(!r.ok)throw new Error('load');const j=await r.json();
   const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(j.salt),iterations:j.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
   let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.iv)},key,b64(j.ct))}catch(e){throw new Error('pass')}
@@ -640,7 +640,7 @@ function pickNextSheet(){openM(`<h2>What's up next?</h2><p class="small mute" st
   $('#pnQ').oninput=draw;draw()}
 function nextSheet(id){const r=S.recipes[id];openM(`<h2>On deck!</h2><p>${esc(r.title)} is up next. It's at the top of the home page until you make it.</p><div class="opts" style="grid-template-columns:minmax(0,1fr)"><button class="opt big" id="nxShop"><b>Grab the ingredients</b><span>Pick what to add to the shopping list.</span></button></div><div class="acts"><button class="p" id="mClose">Not now</button></div>`);$('#nxShop').onclick=()=>listSheet(id)}
 function nextCard(){const q=upNext();if(!q.length)return '';
-  return `<div class="upn"><div class="nlab"><span>UP NEXT · ${q.length}</span><span style="display:flex;gap:12px"><button class="linkq" id="upAdd" style="min-height:28px;padding:0">+ Add</button><button class="linkq" id="sup" style="min-height:28px;padding:0">${surprise?'Hide idea':'Need an idea?'}</button></span></div>${q.slice(0,5).map(r=>`<div class="upr"><button class="upt" data-open="${esc(r.id)}">${typeIcon(r.category||'Other',34)}<span><b>${esc(r.title)}</b><small>${esc([r.totalTime||r.cookTime,r.crust&&S.recipes[r.crust]?'+ '+S.recipes[r.crust].title:''].filter(Boolean).join(' · ')||esc(r.category||''))}</small></span></button><div class="upa"><button class="p sm" data-ucook="${esc(r.id)}">Let's ${verb(r)}</button><button class="sm" data-ushop="${esc(r.id)}" aria-label="Add ${esc(r.title)} ingredients to shopping list">+ List</button><button class="sm" data-urm="${esc(r.id)}" aria-label="Remove ${esc(r.title)} from up next">✕</button></div></div>`).join('')}${q.length>5?`<p class="small" style="margin:4px 0 0">+ ${q.length-5} more</p>`:''}</div>`}
+  return `<div class="upn"><div class="nlab"><span>UP NEXT · ${q.length}</span><span style="display:flex;gap:12px"><button class="linkq" id="upAdd" style="min-height:28px;padding:0">+ Add</button><button class="linkq" id="sup" style="min-height:28px;padding:0">${surprise?'Hide idea':'Need an idea?'}</button></span></div>${q.slice(0,5).map(r=>`<div class="upr"><button class="upt" data-open="${esc(r.id)}">${typeIcon(r.category||'Other',34)}<span><b>${esc(r.title)}</b><small>${esc([r.totalTime||r.cookTime,r.crust&&S.recipes[r.crust]?'+ '+S.recipes[r.crust].title:''].filter(Boolean).join(' · ')||r.category||'')}</small></span></button><div class="upa"><button class="p sm" data-ucook="${esc(r.id)}">Let's ${verb(r)}</button><button class="sm" data-ushop="${esc(r.id)}" aria-label="Add ${esc(r.title)} ingredients to shopping list">+ List</button><button class="sm" data-urm="${esc(r.id)}" aria-label="Remove ${esc(r.title)} from up next">✕</button></div></div>`).join('')}${q.length>5?`<p class="small" style="margin:4px 0 0">+ ${q.length-5} more</p>`:''}</div>`}
 
 function allPhotos(){const out=[],seen=new Set(),add=(src,rid,at,note)=>{if(!src||seen.has(src)||!S.recipes[rid])return;seen.add(src);out.push({src,rid,at:at||0,note})};
   Object.values(S.bakes).forEach(b=>b.photo&&add(b.photo,b.recipe,b.date?Date.parse(b.date):b.at,b.date?niceDate(b.date):''));
@@ -1981,7 +1981,7 @@ function syncTop(){const inR=location.hash.startsWith('#r-'),inCat=!location.has
 document.addEventListener('touchstart',e=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!e.target.closest('input,textarea,select,label,.qx'))a.blur()},{passive:true});document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.type==='search'&&t.id!=='q')t.blur()});
 let lastHash=location.hash;addEventListener('hashchange',()=>{if(location.hash.startsWith('#r-')&&!lastHash.startsWith('#r-'))S.from={tab:S.tab,cat:S.cat,tags:[...S.tags],rf:S.rf,q:S.q};lastHash=location.hash;if(location.hash)S.tab='lib';render()});
 function fromLabel(){const f=S.from;if(!f)return 'Home';if(f.tab&&f.tab!=='lib')return {stats:'Stats',conv:'Convert',list:'List'}[f.tab]||'Back';if(f.q&&String(f.q).trim())return 'Results';if(f.rf&&(!f.cat||f.cat==='All'||f.cat==='Everything'))return RF[f.rf];if(f.tags&&f.tags.length)return f.tags.length===1?'#'+f.tags[0]:'Results';if(!f.cat||f.cat==='All')return 'Home';return {Everything:'All recipes',Photos:'The Proof',Cooking:'Cooking',Shelf:'Shelf'}[f.cat]||f.cat}
-$('#tLib').onclick=()=>{S.tab='lib';if(location.hash)location.hash='';else render()};$('#tList').onclick=()=>{S.tab='list';render()};$('#tConv').onclick=()=>{S.tab='conv';if(location.hash)location.hash='';render()};$('#tStats').onclick=()=>{S.tab='stats';if(location.hash)location.hash='';render()};$('#addBtn').onclick=window.__IPAD?()=>openM(`<h2>Add recipes</h2><p>This iPad has a copy of the recipe box from ${new Date(1798762556859).toLocaleDateString(undefined,{month:'long',day:'numeric'})}. Add new recipes and use Ask from your phone. Mandy can refresh this copy so they show up here.</p><p class="small mute">Bakes, ratings and notes go in on your phone too.</p><button class="p" id="mClose">Got it</button>`):addSheet;$('#setBtn').onclick=setSheet;
+$('#tLib').onclick=()=>{S.tab='lib';if(location.hash)location.hash='';else render()};$('#tList').onclick=()=>{S.tab='list';render()};$('#tConv').onclick=()=>{S.tab='conv';if(location.hash)location.hash='';render()};$('#tStats').onclick=()=>{S.tab='stats';if(location.hash)location.hash='';render()};$('#addBtn').onclick=window.__IPAD?()=>openM(`<h2>Add recipes</h2><p>This iPad has a copy of the recipe box from ${new Date(1798762988736).toLocaleDateString(undefined,{month:'long',day:'numeric'})}. Add new recipes and use Ask from your phone. Mandy can refresh this copy so they show up here.</p><p class="small mute">Bakes, ratings and notes go in on your phone too.</p><button class="p" id="mClose">Got it</button>`):addSheet;$('#setBtn').onclick=setSheet;
 render();
 (async()=>{const tm=setTimeout(()=>{if(!S.loaded)status('Still connecting to your recipe box…')},10000);
   claude.use('sample').then(async a=>{ask=a;{const qa=document.getElementById('qAsk');if(qa)qa.hidden=!a}if(a){try{askImg=!!(await a.limits())?.images}catch(e){}}}).catch(()=>{});
