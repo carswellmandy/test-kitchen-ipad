@@ -19,7 +19,7 @@
 </form></div>
 <script>
 (()=>{
-window.__IPAD={snapAt:'__SNAPAT__'};
+window.__IPAD={at:0,code:'__CODE__'};
 const OVK='atk-ipad-db',PK='atk-ipad-pass';
 let base={},ov={};try{ov=JSON.parse(localStorage.getItem(OVK)||'{}')||{}}catch(e){ov={}}
 const L=new Set();let ready,readyOk;ready=new Promise(r=>readyOk=r);
@@ -69,11 +69,29 @@ function dropDupes(){const seen=new Set();for(const k in base){const d=base[k].d
   if(!Object.keys(gone).length)return;try{localStorage.setItem('atk-ipad-dropped',JSON.stringify({...JSON.parse(localStorage.getItem('atk-ipad-dropped')||'{}'),...gone}))}catch(e){}try{save()}catch(e){console.warn(e)}}
 /* unlock */
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function unlock(pass){const r=await fetch('data.bin?v=__SNAPAT__',{cache:'no-cache'});if(!r.ok)throw new Error('load');const j=await r.json();
+const keys={};let ver={},picsDb={},PASS='';
+async function keyFor(pass,j){const id=j.salt+'|'+j.iter+'|'+pass;if(keys[id])return keys[id];
   const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
-  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(j.salt),iterations:j.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  return keys[id]=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(j.salt),iterations:j.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt'])}
+async function getBin(name,v,pass){const r=await fetch(name+'?v='+v,{cache:'no-cache'});if(!r.ok)throw new Error('load');const j=await r.json();const key=await keyFor(pass,j);
   let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.iv)},key,b64(j.ct))}catch(e){throw new Error('pass')}
-  return JSON.parse(new TextDecoder().decode(pt))}
+  return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+const getVer=async()=>{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('load');return r.json()};
+async function unlock(pass){const v=await getVer();const box=await getBin('box.bin',v.at,pass),pb=await getBin('pics.bin',v.pics,pass);
+  ver={at:box.at,pics:pb.at};picsDb=pb.db;PASS=pass;window.__IPAD.at=box.at;return{db:{...picsDb,...box.db}}}
+/* Keep an open page up to date without a reload (Mandy, Jan 1 2027): look at version.json every 2 minutes and whenever the iPad wakes, and swap new data in. A bake in progress keeps its step, timers and scale. */
+let busy=false;const baking=()=>!!document.querySelector('.cook');
+async function freshen(){if(busy||!PASS||document.visibilityState!=='visible')return;busy=true;try{const v=await getVer();
+  if(v.at>ver.at){const box=await getBin('box.bin',v.at,PASS);let pa=ver.pics;
+    if(box.at>ver.at){if(v.pics>ver.pics){const pb=await getBin('pics.bin',v.pics,PASS);picsDb=pb.db;pa=pb.at}
+      const had=base;base={...picsDb,...box.db};ver={at:box.at,pics:pa};window.__IPAD.at=box.at;dropDupes();fire();
+      const nw=Object.keys(base).filter(k=>k.startsWith('recipes/')&&!had[k]&&!(ov[k]&&ov[k].d)).map(k=>base[k].d.title);
+      if(nw.length&&!baking())alertBar(nw.length>2?nw.length+' new recipes just arrived.':'Just arrived: '+nw.join(' and '))}}
+  const m=document.getElementById('modal');
+  if(v.code&&v.code!==window.__IPAD.code&&!baking()&&(!m||m.hidden)){let t={};try{t=JSON.parse(sessionStorage.getItem('atk-ipad-code')||'{}')}catch(e){}
+    if(t.c!==v.code||Date.now()-t.at>6e5){sessionStorage.setItem('atk-ipad-code',JSON.stringify({c:v.code,at:Date.now()}));location.reload()}}
+  }catch(e){console.warn('freshen',e)}finally{busy=false}}
+ready.then(()=>{setInterval(freshen,120000);document.addEventListener('visibilitychange',freshen);addEventListener('pageshow',freshen);addEventListener('online',freshen)});
 function go(){const g=document.getElementById('ipg'),f=document.getElementById('ipgF'),inp=document.getElementById('ipgP'),er=document.getElementById('ipgE');
   const tryP=async(p,auto)=>{er.textContent=auto?'':'Opening…';try{const snap=await unlock(p);base=snap.db;dropDupes();try{localStorage.setItem(PK,p)}catch(e){}g.hidden=true;readyOk()}catch(e){g.hidden=false;er.textContent=auto?'':(e.message==='pass'?'That passcode didn’t work. Try again.':'Couldn’t load the recipes. Check the Wi-Fi and try again.');if(e.message!=='pass'&&auto)er.textContent='Couldn’t load the recipes. Check the Wi-Fi and reload.'}};
   f.onsubmit=e=>{e.preventDefault();const p=inp.value.trim();if(p)tryP(p,false)};
